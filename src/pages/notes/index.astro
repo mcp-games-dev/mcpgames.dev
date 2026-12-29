@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Icon from '../../components/Icon.astro';
+import { formattedDate, publishedNotes } from '../../lib/content';
+
+const description = 'Field notes from experiments with long-running AI agents.';
+const notes = await publishedNotes();
+---
+
+<Base title="Field notes" description={description}>
+  <div class="wrap listing-page">
+    <PageHeading title="Field notes" description={description}>
+      <a class="minor" href="/rss.xml">
+        RSS feed
+      </a>
+    </PageHeading>
+    <div class="entries">
+      {notes.map((note) => (
+        <article>
+          <time class="mono" datetime={note.data.date.toISOString()}>
+            {formattedDate.format(note.data.date)}
+          </time>
+          <h2>
+            <a href={`/notes/${note.id}/`}>
+              {note.data.title}
+              <Icon name="arrow" />
+            </a>
+          </h2>
+          <p>{note.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Base>

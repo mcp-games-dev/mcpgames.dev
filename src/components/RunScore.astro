@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { formattedNumber } from '../lib/content';
+
+interface Props {
+  run: CollectionEntry<'runs'>['data'];
+}
+const { run } = Astro.props;
+const stats = [
+  { value: run.hours, label: 'Hours played' },
+  { value: run.ticks, label: 'Agent ticks' },
+  { value: run.buildables, label: 'Buildables' },
+  { value: run.cheats, label: 'Cheats used' },
+];
+---
+
+<section class="score" aria-label={`Run ${run.number} statistics`}>
+  <div class="wrap">
+    <div class="flex">
+      <Icon name="trophy" />
+      <div>
+        <div class="kicker">
+          AI Loop / Run {String(run.number).padStart(2, '0')}
+        </div>
+        <p class="game">{run.game}</p>
+      </div>
+    </div>
+    {stats.map(({ value, label }) => (
+      <div class="stat">
+        <strong>{formattedNumber.format(value)}</strong>
+        <span class="mono">{label}</span>
+      </div>
+    ))}
+  </div>
+</section>

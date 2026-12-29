@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+import { organization } from '../lib/site';
+
+const links = [
+  { href: '/runs/', label: 'Runs' },
+  { href: '/videos/', label: 'Videos' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/notes/', label: 'Field notes' },
+  { href: '/#resources', label: 'Resources' },
+];
+---
+
+<header class="site-header">
+  <site-navigation class="wrap flex between">
+    <a class="brand" href="/">
+      <Icon name="bot" />
+      MCP Games
+    </a>
+    <button
+      class="menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="main-nav"
+      aria-label="Toggle navigation"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M2 5h20M2 12h20M2 19h20"
+          stroke="currentColor"
+          stroke-width="2.4"
+        />
+      </svg>
+    </button>
+    <nav id="main-nav" aria-label="Main">
+      {links.map(({ href, label }) => (
+        <a
+          href={href}
+          aria-current={href === Astro.url.pathname ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+    <a class="external" href={organization}>
+      <Icon name="git" />
+      GitHub
+      <Icon name="ne" />
+    </a>
+  </site-navigation>
+</header>
+
+<script>
+  class SiteNavigation extends HTMLElement {
+    connectedCallback() {
+      const menu = this.querySelector<HTMLButtonElement>('.menu');
+      const nav = this.querySelector('nav');
+      if (!menu || !nav) return;
+
+      const setOpen = (open: boolean) => {
+        nav.toggleAttribute('data-open', open);
+        menu.setAttribute('aria-expanded', String(open));
+      };
+
+      menu.addEventListener('click', () =>
+        setOpen(!nav.hasAttribute('data-open')),
+      );
+      nav.addEventListener('click', () => setOpen(false));
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav.hasAttribute('data-open')) {
+          setOpen(false);
+          menu.focus();
+        }
+      });
+    }
+  }
+  customElements.define('site-navigation', SiteNavigation);
+</script>

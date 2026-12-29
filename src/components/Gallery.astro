@@ -1,0 +1,152 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  gallery: CollectionEntry<'runs'>['data']['gallery'];
+  eager?: boolean;
+}
+const { gallery, eager = false } = Astro.props;
+const widths = [360, 560, 780, 1120, 1280];
+const sizes = '(max-width: 760px) 88vw, (max-width: 960px) 42vw, 45vw';
+const frames = await Promise.all(
+  gallery.map(async ({ image, caption, alt }) => {
+    const { src, srcSet } = await getImage({
+      src: image,
+      widths,
+      sizes,
+      format: 'webp',
+    });
+    return { src, srcset: srcSet.attribute, caption, alt };
+  }),
+);
+const first = gallery[0];
+const frameCount = String(gallery.length).padStart(2, '0');
+---
+
+<run-gallery>
+  <figure class="gallery">
+    <a
+      class="enlarge"
+      href={frames[0].src}
+      aria-label="Enlarge current screenshot"
+    >
+      <Image
+        src={first.image}
+        alt={first.alt}
+        widths={widths}
+        sizes={sizes}
+        format="webp"
+        loading={eager ? 'eager' : 'lazy'}
+      />
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M2 9V2h7m6 0h7v7m0 6v7h-7m-6 0H2v-7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        />
+      </svg>
+    </a>
+    <figcaption class="flex between">
+      <span class="mono" aria-live="polite" aria-atomic="true">
+        <span class="frame-count">01 / {frameCount}</span>{' '}
+        <span class="frame-caption">{first.caption}</span>
+      </span>
+      {gallery.length > 1 && (
+        <div class="flex frame-controls">
+          <button
+            type="button"
+            class="previous"
+            aria-label="Previous screenshot"
+          >
+            <Icon name="arrow" rotate={180} />
+          </button>
+          <button type="button" class="next" aria-label="Next screenshot">
+            <Icon name="arrow" />
+          </button>
+        </div>
+      )}
+    </figcaption>
+  </figure>
+  <dialog aria-label="Expanded screenshot">
+    <img alt="" width={first.image.width} height={first.image.height} />
+    <button type="button" aria-label="Close screenshot" autofocus>
+      <Icon name="plus" rotate={45} />
+    </button>
+  </dialog>
+  <script
+    type="application/json"
+    is:inline
+    set:html={JSON.stringify(frames).replaceAll('<', '\\u003c')}
+  ></script>
+</run-gallery>
+
+<script>
+  interface Frame {
+    src: string;
+    srcset: string;
+    caption: string;
+    alt: string;
+  }
+
+  class RunGallery extends HTMLElement {
+    connectedCallback() {
+      const capture = this.querySelector<HTMLImageElement>('.enlarge img');
+      const enlarge = this.querySelector<HTMLAnchorElement>('.enlarge');
+      const count = this.querySelector('.frame-count');
+      const caption = this.querySelector('.frame-caption');
+      const dialog = this.querySelector('dialog');
+      const expanded = dialog?.querySelector('img');
+      const data = this.querySelector('script');
+      if (
+        !capture ||
+        !enlarge ||
+        !count ||
+        !caption ||
+        !dialog ||
+        !expanded ||
+        !data?.textContent
+      )
+        return;
+
+      const frames: Frame[] = JSON.parse(data.textContent);
+      let index = 0;
+      const format = (number: number) => String(number).padStart(2, '0');
+
+      const move = (step: number) => {
+        index = (index + step + frames.length) % frames.length;
+        const frame = frames[index];
+        capture.srcset = frame.srcset;
+        capture.src = frame.src;
+        capture.alt = frame.alt;
+        enlarge.href = frame.src;
+        count.textContent = `${format(index + 1)} / ${format(frames.length)}`;
+        caption.textContent = frame.caption;
+      };
+
+      this.querySelector('.previous')?.addEventListener('click', () =>
+        move(-1),
+      );
+      this.querySelector('.next')?.addEventListener('click', () => move(1));
+      enlarge.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        expanded.src = frames[index].src;
+        expanded.alt = frames[index].alt;
+        dialog.showModal();
+      });
+      dialog
+        .querySelector('button')
+        ?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener('close', () => enlarge.focus());
+    }
+  }
+
+  customElements.define('run-gallery', RunGallery);
+</script>

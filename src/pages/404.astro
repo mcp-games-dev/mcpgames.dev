@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base
+  title="Page not found"
+  description="This page could not be found."
+  noindex
+>
+  <div class="wrap detail-page">
+    <PageHeading
+      kicker="404"
+      title="Page not found"
+      description="This page may have moved or the link may be out of date."
+    >
+      <a class="action" href="/">
+        <Icon name="arrow" rotate={180} />
+        Back to MCP Games
+      </a>
+    </PageHeading>
+  </div>
+</Base>

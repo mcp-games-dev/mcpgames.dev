@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import ProjectArt from './ProjectArt.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+---
+
+<section class="project" aria-labelledby="project-feature-heading">
+  <div>
+    <p class="kicker">Projects / Open source</p>
+    <h2 id="project-feature-heading">
+      <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+    </h2>
+    <p>{project.data.description}</p>
+    <a class="action" href={project.data.repo}>
+      <Icon name="git" />
+      View on GitHub
+      <Icon name="ne" />
+    </a>
+  </div>
+  <ProjectArt />
+</section>

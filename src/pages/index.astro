@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Gallery from '../components/Gallery.astro';
+import RunScore from '../components/RunScore.astro';
+import RunLoop from '../components/RunLoop.astro';
+import VideoGrid from '../components/VideoGrid.astro';
+import ProjectFeature from '../components/ProjectFeature.astro';
+import { listedVideos, newestFirst, publishedNotes } from '../lib/content';
+
+const [runs, projects, notes, videos] = await Promise.all([
+  getCollection('runs', ({ data }) => data.featured),
+  getCollection('projects', ({ data }) => data.featured),
+  publishedNotes(),
+  listedVideos(),
+]);
+const run = runs.sort(newestFirst)[0];
+const project = projects[0];
+---
+
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <img
+      id="valley"
+      src="/valley.png"
+      width="420"
+      height="180"
+      alt="A small pixel robot stands on a cliff overlooking a factory at sunset."
+      fetchpriority="high"
+    />
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="kicker">
+          <svg viewBox="0 0 24 16" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 1h4v2h2v2h2v2h2v2H8v2H6v2H4v2H0v-2h2v-2h2V9h2V7H4V5H2V3H0zM11 1h4v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-4v-2h2v-2h2V9h2V7h-2V5h-2V3h-2z"
+            />
+          </svg>
+          Experiments by Justin Carmony
+        </p>
+        <h1 id="hero-title">
+          Let the
+          <br /> agents <span>play.</span>
+        </h1>
+        <p class="lede">
+          I connect AI agents to games through MCP and let them run for days.
+          Here’s what they build, what breaks, and what I learn.
+        </p>
+        <div class="flex ctas">
+          {run && (
+            <a class="action" href="#runs">
+              Explore Run {run.data.number}
+              <Icon name="arrow" rotate={90} />
+            </a>
+          )}
+          <a class="minor" href="#why">
+            Why games?
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {run && <RunScore run={run.data} />}
+
+  <div class="wrap">
+    <section class="why" id="why" aria-labelledby="why-heading">
+      <div>
+        <div class="hearts" aria-hidden="true">
+          <Icon name="heart" />
+          <Icon name="heart" />
+          <Icon name="heart" />
+        </div>
+        <h2 id="why-heading">Why games?</h2>
+      </div>
+      <div>
+        <p>
+          If an agent knocks out power to my entire factory, I get to find out
+          how it handles a blackout. Worst case, I reload a save.
+        </p>
+        <p>
+          That makes games a great place to practice the hard parts of running
+          autonomous agents at work. How do you hand off context, recover from
+          mistakes, and know when to step in?
+        </p>
+      </div>
+    </section>
+
+    {run && (
+      <>
+        <section id="runs" class="run" aria-labelledby="run-feature-heading">
+          <div class="run-copy">
+            <p class="kicker">
+              AI Loop &nbsp;/&nbsp; Run{' '}
+              {String(run.data.number).padStart(2, '0')}
+            </p>
+            <h2 id="run-feature-heading">
+              <a href={`/runs/${run.id}/`}>{run.data.headline}</a>
+            </h2>
+            <p class="run-description">{run.data.description}</p>
+            <a href="#loop" class="minor">
+              How the loop works <Icon name="arrow" rotate={90} />
+            </a>
+          </div>
+          <Gallery gallery={run.data.gallery} />
+        </section>
+        <RunLoop steps={run.data.loop} />
+      </>
+    )}
+  </div>
+
+  <section class="videos" id="videos" aria-labelledby="videos-heading">
+    <div class="wrap">
+      <h2 id="videos-heading" class="title">
+        <Icon name="play" />
+        <a href="/videos/">Videos</a>
+      </h2>
+      <VideoGrid videos={videos.slice(0, 3)} />
+    </div>
+  </section>
+
+  <div class="wrap">
+    {project && <ProjectFeature project={project} />}
+    <div class="columns">
+      <section id="notes" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">
+          <a href="/notes/">Field notes</a>
+        </h2>
+        <div class="note-previews">
+          {notes.slice(0, 3).map((note) => (
+            <details>
+              <summary>
+                {note.data.title}
+                <Icon name="plus" />
+              </summary>
+              <p>
+                {note.data.description}{' '}
+                <a class="minor" href={`/notes/${note.id}/`}>
+                  Read the note
+                </a>
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="links" id="resources" aria-labelledby="resources-heading">
+        <h2 id="resources-heading">Resources</h2>
+        <a href="https://modelcontextprotocol.io/">
+          Model Context Protocol
+          <Icon name="ne" />
+        </a>
+        <a href="https://claude.com/product/claude-code">
+          Claude Code
+          <Icon name="ne" />
+        </a>
+        <a href="https://github.com/mcp-games-dev/satisfactory-mcp">
+          Satisfactory MCP on GitHub
+          <Icon name="ne" />
+        </a>
+      </section>
+    </div>
+  </div>
+</Base>

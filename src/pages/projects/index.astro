@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import ProjectFeature from '../../components/ProjectFeature.astro';
+
+const description = 'Open-source tools for connecting AI agents to games.';
+const projects = await getCollection('projects');
+const featured = projects.find(({ data }) => data.featured);
+---
+
+<Base title="Projects" description={description}>
+  <div class="wrap listing-page">
+    <PageHeading title="Projects" description={description} />
+    {featured && <ProjectFeature project={featured} />}
+    <div class="entries">
+      {projects
+        .filter((project) => project !== featured)
+        .map((project) => (
+          <article>
+            <h2>
+              <a href={`/projects/${project.id}/`}>
+                {project.data.title}
+                <Icon name="arrow" />
+              </a>
+            </h2>
+            <p>{project.data.description}</p>
+          </article>
+        ))}
+    </div>
+  </div>
+</Base>

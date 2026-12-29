@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.firebase/
+firebase-debug*.log
+gha-creds-*.json
+.env
+.env.*
+*.local
+.DS_Store

@@ -1,0 +1,42 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Icon from '../../components/Icon.astro';
+import { formattedDate, publishedNotes } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await publishedNotes()).map((note) => ({
+    params: { slug: note.id },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props as { note: CollectionEntry<'notes'> };
+const { Content } = await render(note);
+const { title, description, date, tags } = note.data;
+---
+
+<Base title={title} description={description} article>
+  <article class="wrap detail-page">
+    <a class="minor backlink" href="/notes/">
+      <Icon name="arrow" rotate={180} />
+      Field notes
+    </a>
+    <PageHeading title={title}>
+      <time class="mono" datetime={date.toISOString()}>
+        {formattedDate.format(date)}
+      </time>
+    </PageHeading>
+    <div class="prose">
+      <Content />
+    </div>
+    {tags.length > 0 && (
+      <ul class="tags" aria-label="Tags">
+        {tags.map((tag) => (
+          <li class="mono">{tag}</li>
+        ))}
+      </ul>
+    )}
+  </article>
+</Base>

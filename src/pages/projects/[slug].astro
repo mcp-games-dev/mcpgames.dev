@@ -1,0 +1,39 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const { Content } = await render(project);
+const { title, description, repo } = project.data;
+---
+
+<Base title={title} description={description}>
+  <article class="wrap detail-page">
+    <a class="minor backlink" href="/projects/">
+      <Icon name="arrow" rotate={180} />
+      Projects
+    </a>
+    <div class="project-detail">
+      <PageHeading title={title} description={description}>
+        <a class="action" href={repo}>
+          <Icon name="git" />
+          View on GitHub
+          <Icon name="ne" />
+        </a>
+      </PageHeading>
+      {project.id === 'satisfactory-mcp' && <ProjectArt />}
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>

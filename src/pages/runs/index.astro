@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import { formattedDate, newestFirst } from '../../lib/content';
+
+const description = 'What happened when agents played games through MCP.';
+const runs = (await getCollection('runs')).sort(newestFirst);
+---
+
+<Base title="Runs" description={description}>
+  <div class="wrap listing-page">
+    <PageHeading title="Runs" description={description} />
+    <div class="entries">
+      {runs.map((run) => (
+        <article>
+          <time class="mono" datetime={run.data.date.toISOString()}>
+            {formattedDate.format(run.data.date)}
+          </time>
+          <h2>
+            <a href={`/runs/${run.id}/`}>
+              {run.data.title}
+              <Icon name="arrow" />
+            </a>
+          </h2>
+          <p>{run.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Base>

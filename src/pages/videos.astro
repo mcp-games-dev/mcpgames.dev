@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeading from '../components/PageHeading.astro';
+import VideoGrid from '../components/VideoGrid.astro';
+import { listedVideos } from '../lib/content';
+
+const description =
+  'Agent runs, factory tours, and a look inside individual sessions.';
+const videos = await listedVideos();
+---
+
+<Base title="Videos" description={description}>
+  <div class="wrap">
+    <PageHeading title="Videos" description={description} />
+  </div>
+  <section class="videos" aria-label="Video library">
+    <div class="wrap">
+      <h2 class="sr-only">Video library</h2>
+      <VideoGrid videos={videos} showDescriptions />
+    </div>
+  </section>
+</Base>

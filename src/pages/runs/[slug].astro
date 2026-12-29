@@ -1,0 +1,58 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Gallery from '../../components/Gallery.astro';
+import RunScore from '../../components/RunScore.astro';
+import RunLoop from '../../components/RunLoop.astro';
+import Icon from '../../components/Icon.astro';
+import { formattedDate, formattedNumber } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getCollection('runs')).map((run) => ({
+    params: { slug: run.id },
+    props: { run },
+  }));
+}
+
+const { run } = Astro.props as { run: CollectionEntry<'runs'> };
+const { Content } = await render(run);
+const { title, description, gallery, loop, number, completed, date, machines } =
+  run.data;
+---
+
+<Base title={title} description={description}>
+  <div class="wrap run-detail">
+    <a class="minor backlink" href="/runs/">
+      <Icon name="arrow" rotate={180} />
+      Runs
+    </a>
+    <div class="run">
+      <div class="run-copy">
+        <PageHeading
+          title={title}
+          kicker={`AI Loop / Run ${String(number).padStart(2, '0')}`}
+          description={description}
+        >
+          <div class="run-meta mono">
+            {completed && <span>Project Assembly complete</span>}
+            <span>{formattedNumber.format(machines)} machines</span>
+            <time datetime={date.toISOString()}>
+              {formattedDate.format(date)}
+            </time>
+          </div>
+        </PageHeading>
+      </div>
+      <Gallery gallery={gallery} eager />
+    </div>
+  </div>
+  <RunScore run={run.data} />
+  <div class="wrap run-walkthrough">
+    <RunLoop steps={loop} />
+    {run.body?.trim() && (
+      <div class="prose">
+        <Content />
+      </div>
+    )}
+  </div>
+</Base>

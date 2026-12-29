@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  videos: CollectionEntry<'videos'>[];
+  showDescriptions?: boolean;
+}
+const { videos, showDescriptions = false } = Astro.props;
+const sizes = '(max-width: 760px) 88vw, (max-width: 1150px) 29vw, 27vw';
+---
+
+<div class="films">
+  {videos.map(({ data }) => (
+    <article>
+      <div class="thumb">
+        <Image
+          src={data.thumbnail}
+          alt={data.thumbnailAlt}
+          widths={[360, 540, 720, 1080]}
+          sizes={sizes}
+          format="webp"
+        />
+        {data.status === 'coming-soon' ? (
+          <span class="mono">
+            <Icon name="play" />
+            Coming soon
+          </span>
+        ) : (
+          <lite-youtube data-id={data.youtubeId} data-title={data.title}>
+            <a
+              href={`https://www.youtube.com/watch?v=${data.youtubeId}`}
+              aria-label={`Play ${data.title}`}
+            >
+              <Icon name="play" />
+            </a>
+          </lite-youtube>
+        )}
+      </div>
+      <h3>{data.title}</h3>
+      {showDescriptions && <p>{data.description}</p>}
+    </article>
+  ))}
+</div>
+
+<script>
+  class LiteYouTube extends HTMLElement {
+    connectedCallback() {
+      const link = this.querySelector('a');
+      const { id, title } = this.dataset;
+      if (!link || !id || !title) return;
+
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        const player = document.createElement('iframe');
+        player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+        player.title = title;
+        player.allow = 'autoplay; encrypted-media; picture-in-picture';
+        player.allowFullscreen = true;
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        this.replaceWith(player);
+        player.focus();
+      });
+    }
+  }
+
+  customElements.define('lite-youtube', LiteYouTube);
+</script>
