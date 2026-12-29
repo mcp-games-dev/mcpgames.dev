@@ -27,7 +27,7 @@ Write a Markdown or MDX file in the appropriate folder under `src/content/`. Use
 
 ## Deploy
 
-CI installs locked dependencies, runs Astro’s type checks, and builds on pushes and pull requests. The deploy workflow runs on `main` pushes and can also be started manually from `main`. Set these repository variables in **Settings → Secrets and variables → Actions → Variables**.
+CI installs locked dependencies, runs Astro’s type checks, and builds on pushes and pull requests. The deploy workflow runs on `main` pushes and can also be started manually. Set these repository variables in **Settings → Secrets and variables → Actions → Variables**.
 
 | Variable | Value |
 | --- | --- |
