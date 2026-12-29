@@ -34,5 +34,5 @@ loop:
   - title: Recover
     description: If a tick fails, a **repair agent** can restart the game or fix the mod. A **compound agent** reviews recent ticks and updates the playbook.
   - title: Supervise
-    description: Justin follows along in a separate thread called the **window**, where he can read tickets, check screenshots, and leave instructions for a future tick.
+    description: I follow along in a separate thread called the **window**, where I can read tickets, check screenshots, and leave instructions for a future tick.
 ---
